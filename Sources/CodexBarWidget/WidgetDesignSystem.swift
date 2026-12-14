@@ -479,12 +479,13 @@ struct WidgetSeparator: View {
 
 // MARK: - Header
 
-/// Mark + provider name + freshness. The name is the only text on its line so it never has to
-/// compete with the timestamp for space.
+/// Mark + provider name + freshness, with the plan beside the name when the snapshot names one. On the small
+/// tile the plan moves to the freshness line so the name keeps its line.
 struct TileHeader: View {
     let provider: ProviderInstanceID
     let updatedAt: Date
     var size: WidgetTileSize = .medium
+    var plan: String?
 
     var body: some View {
         VStack(alignment: .leading, spacing: 3) {
@@ -497,14 +498,61 @@ struct TileHeader: View {
                     .lineLimit(2)
                     .minimumScaleFactor(0.85)
                     .layoutPriority(1)
+                if self.size != .small, let plan = self.plan {
+                    PlanBadge(text: plan, provider: self.provider)
+                }
                 Spacer(minLength: 0)
                 if self.size != .small {
                     FreshnessLabel(updatedAt: self.updatedAt)
                 }
             }
             if self.size == .small {
-                FreshnessLabel(updatedAt: self.updatedAt)
+                PlanFreshnessLine(plan: self.plan, provider: self.provider, updatedAt: self.updatedAt)
             }
+        }
+    }
+}
+
+/// The plan as the menu card names it, on a plate like the provider mark's: brand-tinted in full colour and a
+/// faint neutral plate in tinted or clear appearances, where a brand fill would collapse in the luminance mask.
+struct PlanBadge: View {
+    let text: String
+    let provider: ProviderInstanceID
+
+    @Environment(\.widgetRenderingMode) private var renderingMode
+    @Environment(\.widgetRenderingModeOverride) private var renderingModeOverride
+
+    var body: some View {
+        let fullColor = (self.renderingModeOverride ?? self.renderingMode) == .fullColor
+        Text(self.text)
+            .font(.caption2.weight(.semibold))
+            .foregroundStyle(.primary)
+            .lineLimit(1)
+            .truncationMode(.tail)
+            .padding(.horizontal, 5)
+            .padding(.vertical, 1)
+            .background(
+                Capsule().fill(fullColor
+                    ? WidgetColors.color(for: self.provider).opacity(0.16)
+                    : Color.primary.opacity(0.12)))
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(Text(W("%@: %@", W("Plan"), self.text)))
+    }
+}
+
+/// Small-tile second header line: plan (when known) followed by the snapshot age.
+struct PlanFreshnessLine: View {
+    let plan: String?
+    let provider: ProviderInstanceID
+    let updatedAt: Date
+
+    var body: some View {
+        HStack(spacing: 5) {
+            if let plan = self.plan {
+                PlanBadge(text: plan, provider: self.provider)
+            }
+            FreshnessLabel(updatedAt: self.updatedAt)
+                .layoutPriority(1)
         }
     }
 }

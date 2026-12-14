@@ -39,7 +39,7 @@ struct CodexBarUsageWidgetView: View {
         let size = WidgetTileSize(family: self.family)
         PinnedProviderTile(provider: self.entry.provider, snapshot: self.entry.snapshot) { entry in
             UsageTile(entry: entry, size: size) {
-                TileHeader(provider: entry.provider, updatedAt: entry.updatedAt, size: size)
+                TileHeader(provider: entry.provider, updatedAt: entry.updatedAt, size: size, plan: entry.planName)
             }
         }
         .environment(\.widgetUsageShowsUsed, self.entry.snapshot.usageBarsShowUsed)
@@ -77,7 +77,7 @@ struct CodexBarSwitcherWidgetView: View {
         Group {
             if let providerEntry {
                 UsageTile(entry: providerEntry, size: size) {
-                    self.header(updatedAt: providerEntry.updatedAt, size: size)
+                    self.header(updatedAt: providerEntry.updatedAt, size: size, plan: providerEntry.planName)
                 }
             } else {
                 VStack(alignment: .leading, spacing: WidgetLayout.sectionSpacing) {
@@ -93,12 +93,13 @@ struct CodexBarSwitcherWidgetView: View {
         .environment(\.widgetUsageShowsUsed, self.entry.snapshot.usageBarsShowUsed)
     }
 
-    private func header(updatedAt: Date, size: WidgetTileSize) -> some View {
+    private func header(updatedAt: Date, size: WidgetTileSize, plan: String? = nil) -> some View {
         ProviderPagerHeader(
             providers: self.entry.availableProviders,
             selected: self.entry.provider,
             updatedAt: updatedAt,
-            size: size)
+            size: size,
+            plan: plan)
     }
 }
 
@@ -212,6 +213,7 @@ struct ProviderPagerHeader: View {
     let selected: UsageProvider
     let updatedAt: Date
     let size: WidgetTileSize
+    var plan: String?
 
     var body: some View {
         let pager = ProviderPager.make(providers: self.providers, selected: self.selected)
@@ -223,6 +225,10 @@ struct ProviderPagerHeader: View {
                     .lineLimit(2)
                     .minimumScaleFactor(0.85)
                     .layoutPriority(2)
+                if self.size != .small, let plan = self.plan {
+                    PlanBadge(text: plan, provider: self.selected.instanceID)
+                        .layoutPriority(0)
+                }
                 if self.size != .small {
                     FreshnessLabel(updatedAt: self.updatedAt)
                         .layoutPriority(0)
@@ -234,7 +240,7 @@ struct ProviderPagerHeader: View {
                 }
             }
             if self.size == .small {
-                FreshnessLabel(updatedAt: self.updatedAt)
+                PlanFreshnessLine(plan: self.plan, provider: self.selected.instanceID, updatedAt: self.updatedAt)
             }
         }
     }

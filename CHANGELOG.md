@@ -11,6 +11,7 @@
 - Muse Code: estimate local token spend at Meta's published API rates, honor shared custom-pricing overrides, and mark partial histories (#5477). Thanks @zichenzheng!
 - Higgsfield: new opt-in provider showing the selected workspace's remaining plan credits from your existing Higgsfield CLI login (#5475). Thanks @Perafan18!
 - Google AI Ultra: new opt-in provider showing the shared monthly coding-agent allowance and reset by running Hermes Agent's `hermes usage` command (#5514). Thanks @trendelkamp!
+- Widgets: Usage and Switcher headers show the account's plan (for example Plus or Max 20x) next to the provider name, matching the menu card; balance-only providers keep their balance headline.
 
 ### Changed
 
