@@ -1008,6 +1008,16 @@ extension UsageMenuCardView.Model {
         return ""
     }
 
+    /// The plan label the live menu card shows. Widgets reuse it so both surfaces name the plan the same way.
+    static func planText(
+        for provider: UsageProvider,
+        snapshot: UsageSnapshot?,
+        account: AccountInfo,
+        metadata: ProviderMetadata) -> String?
+    {
+        self.plan(for: provider, snapshot: snapshot, account: account, override: .automatic, metadata: metadata)
+    }
+
     private static func plan(
         for provider: UsageProvider,
         snapshot: UsageSnapshot?,

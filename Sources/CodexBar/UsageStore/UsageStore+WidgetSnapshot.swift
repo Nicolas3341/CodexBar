@@ -312,6 +312,11 @@ extension UsageStore {
             self.lastWidgetSourceSnapshots[provider.instanceID] = snapshot
         }
 
+        // A preserved Claude reading keeps the plan it was measured with; its owner was checked above.
+        let planName = snapshot != nil
+            ? self.widgetPlanName(for: provider, snapshot: snapshot)
+            : preservedClaudeUsage?.planName
+
         let creditsRemaining: Double?
         let codeReviewRemaining: Double?
         if provider == .codex, let snapshot {
@@ -361,7 +366,33 @@ extension UsageStore {
             providerCost: providerCost,
             quotaOwnerKey: snapshot != nil ? claudeQuotaOwnerKey : preservedClaudeUsage?.quotaOwnerKey,
             balanceText: balanceText,
-            details: snapshot.flatMap { $0.details.isEmpty ? nil : $0.details })
+            details: snapshot.flatMap { $0.details.isEmpty ? nil : $0.details },
+            planName: planName)
+    }
+
+    /// The plan label for widget headers, matching the live menu card. Only this provider's own snapshot and
+    /// account data are consulted, so plan names never cross providers.
+    func widgetPlanName(for provider: UsageProvider, snapshot: UsageSnapshot?) -> String? {
+        // Provider-specific by design: these providers report a balance in the login-method field, and their
+        // widgets already headline that balance.
+        switch provider {
+        case .deepseek, .openrouter, .claudeplatform:
+            return nil
+        default:
+            break
+        }
+        let metadata = self.metadata(for: provider)
+        let account = metadata.usesAccountFallback
+            ? self.accountInfo(for: provider)
+            : AccountInfo(email: nil, plan: nil)
+        let plan = UsageMenuCardView.Model.planText(
+            for: provider,
+            snapshot: snapshot,
+            account: account,
+            metadata: metadata)?
+            .trimmingCharacters(in: .whitespacesAndNewlines)
+        guard let plan, !plan.isEmpty else { return nil }
+        return plan
     }
 
     private func claudeWidgetQuotaOwnerKey() -> String {

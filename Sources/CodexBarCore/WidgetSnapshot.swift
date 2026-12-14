@@ -32,6 +32,9 @@ public struct WidgetSnapshot: Codable, Sendable {
         public let quotaOwnerKey: String?
         public var balanceText: String?
         public let details: [ProviderDetailSection]?
+        /// Plan label as the menu card shows it (for example `Plus` or `Max 20x`). Optional so older
+        /// snapshots and older readers stay compatible.
+        public var planName: String?
 
         public init(
             instanceID: ProviderInstanceID,
@@ -47,7 +50,8 @@ public struct WidgetSnapshot: Codable, Sendable {
             providerCost: ProviderCostSnapshot? = nil,
             quotaOwnerKey: String? = nil,
             balanceText: String? = nil,
-            details: [ProviderDetailSection]? = nil)
+            details: [ProviderDetailSection]? = nil,
+            planName: String? = nil)
         {
             self.provider = instanceID
             self.updatedAt = updatedAt
@@ -63,6 +67,7 @@ public struct WidgetSnapshot: Codable, Sendable {
             self.quotaOwnerKey = quotaOwnerKey
             self.balanceText = balanceText
             self.details = details
+            self.planName = planName
         }
 
         public init(
@@ -79,7 +84,8 @@ public struct WidgetSnapshot: Codable, Sendable {
             providerCost: ProviderCostSnapshot? = nil,
             quotaOwnerKey: String? = nil,
             balanceText: String? = nil,
-            details: [ProviderDetailSection]? = nil)
+            details: [ProviderDetailSection]? = nil,
+            planName: String? = nil)
         {
             self.init(
                 instanceID: provider.instanceID,
@@ -95,7 +101,8 @@ public struct WidgetSnapshot: Codable, Sendable {
                 providerCost: providerCost,
                 quotaOwnerKey: quotaOwnerKey,
                 balanceText: balanceText,
-                details: details)
+                details: details,
+                planName: planName)
         }
     }
 
