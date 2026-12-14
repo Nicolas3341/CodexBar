@@ -1,0 +1,44 @@
+# Fork-only helper: package an ad-hoc signed CodexBar.app (with the widget extension)
+# from this branch so it can be installed and tried on a Mac without Xcode.
+name: Local test build
+
+on:
+  push:
+    branches: [local-build]
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    runs-on: xcode-27
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Select Xcode 27
+        run: |
+          set -euo pipefail
+          sudo xcode-select -s /Applications/Xcode_27.0.app/Contents/Developer
+          echo "DEVELOPER_DIR=/Applications/Xcode_27.0.app/Contents/Developer" >> "$GITHUB_ENV"
+          /usr/bin/xcodebuild -version
+
+      - name: Package ad-hoc signed app
+        env:
+          CODEXBAR_SIGNING: adhoc
+          ARCHES: arm64
+        run: ./Scripts/package_app.sh release
+
+      - name: Inspect bundle
+        run: |
+          set -euo pipefail
+          ls CodexBar.app/Contents/PlugIns
+          /usr/libexec/PlistBuddy -c 'Print CFBundleShortVersionString' CodexBar.app/Contents/Info.plist
+          codesign -d --entitlements - CodexBar.app/Contents/PlugIns/CodexBarWidget.appex 2>&1 | head -20
+          ditto -c -k --keepParent CodexBar.app CodexBar-widget-plan.zip
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: CodexBar-widget-plan
+          path: CodexBar-widget-plan.zip
+          retention-days: 7
