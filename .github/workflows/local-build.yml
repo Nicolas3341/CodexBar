@@ -11,17 +11,26 @@ permissions:
 
 jobs:
   package:
-    runs-on: xcode-27
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: xcode-27
+            xcode: /Applications/Xcode_27.0.app
+          - runner: macos-26
+            xcode: /Applications/Xcode_26.6.app
+    runs-on: ${{ matrix.runner }}
     timeout-minutes: 90
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-      - name: Select Xcode 27
+      - name: Select Xcode
         run: |
           set -euo pipefail
-          sudo xcode-select -s /Applications/Xcode_27.0.app/Contents/Developer
-          echo "DEVELOPER_DIR=/Applications/Xcode_27.0.app/Contents/Developer" >> "$GITHUB_ENV"
+          sudo xcode-select -s "${{ matrix.xcode }}/Contents/Developer"
+          echo "DEVELOPER_DIR=${{ matrix.xcode }}/Contents/Developer" >> "$GITHUB_ENV"
           /usr/bin/xcodebuild -version
+          swift --version
 
       - name: Package ad-hoc signed app
         env:
@@ -39,6 +48,6 @@ jobs:
 
       - uses: actions/upload-artifact@v4
         with:
-          name: CodexBar-widget-plan
+          name: CodexBar-widget-plan-${{ matrix.runner }}
           path: CodexBar-widget-plan.zip
           retention-days: 7
