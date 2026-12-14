@@ -23,7 +23,7 @@ jobs:
           - runner: macos-26-intel
             xcode: /Applications/Xcode_26.6.app
     runs-on: ${{ matrix.runner }}
-    timeout-minutes: 90
+    timeout-minutes: 150
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
@@ -34,6 +34,16 @@ jobs:
           echo "DEVELOPER_DIR=${{ matrix.xcode }}/Contents/Developer" >> "$GITHUB_ENV"
           /usr/bin/xcodebuild -version
           swift --version
+
+      - name: Prebuild with limited parallelism
+        # The Intel runner lost contact during a full-parallel release build; cap concurrent jobs so it
+        # does not run out of memory. Packaging then reuses these products incrementally.
+        run: |
+          set -euo pipefail
+          SDK="$(xcrun --sdk macosx --show-sdk-path)"
+          VER="$(xcrun --sdk macosx --show-sdk-version)"
+          swift build -c release --arch arm64 -j 2 --sdk "$SDK" \
+            -Xlinker -platform_version -Xlinker macos -Xlinker 14.0 -Xlinker "$VER"
 
       - name: Package ad-hoc signed app
         env:
