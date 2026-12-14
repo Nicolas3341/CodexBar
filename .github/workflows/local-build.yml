@@ -19,6 +19,9 @@ jobs:
             xcode: /Applications/Xcode_27.0.app
           - runner: macos-26
             xcode: /Applications/Xcode_26.6.app
+          # Intel pool: not affected by the arm64 capacity shortage; cross-compiles for arm64.
+          - runner: macos-26-intel
+            xcode: /Applications/Xcode_26.6.app
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 90
     steps:
