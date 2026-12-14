@@ -312,6 +312,11 @@ extension UsageStore {
             self.lastWidgetSourceSnapshots[provider.instanceID] = snapshot
         }
 
+        // A preserved Claude reading keeps the plan it was measured with; its owner was checked above.
+        let planName = snapshot != nil
+            ? self.widgetPlanName(for: provider, snapshot: snapshot)
+            : preservedClaudeUsage?.planName
+
         let creditsRemaining: Double?
         let codeReviewRemaining: Double?
         if provider == .codex, let snapshot {
@@ -343,11 +348,6 @@ extension UsageStore {
         default:
             nil
         }
-
-        // A preserved Claude reading keeps the plan it was measured with; its owner was checked above.
-        let planName = snapshot != nil
-            ? self.widgetPlanName(for: provider, snapshot: snapshot)
-            : preservedClaudeUsage?.planName
 
         // Provider-specific by design: Pi's local strategy has no quota measurement; age belongs to its history.
         let historyUpdatedAt = provider == .pi ? tokenSnapshot?.updatedAt : nil
